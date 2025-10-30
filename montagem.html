@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animasi Lirik Phonk Neon</title>
+    <style>
+        /* Tentukan font umum dan latar belakang gelap */
+        body {
+            background-color: #0d001a; /* Ungu tua sangat gelap */
+            color: #fff;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden; /* Sembunyikan overflow untuk partikel */
+            position: relative;
+        }
+
+        /* Variabel CSS untuk warna neon */
+        :root {
+            --color-pink: #FF33CC;
+            --color-blue: #33CCFF;
+            --color-purple: #9933FF;
+            --current-color: var(--color-purple); /* Warna default */
+        }
+
+        /* Canvas untuk efek partikel/asap */
+        #particleCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* Container utama lirik */
+        #lyricsContainer {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 20px;
+            width: 90%;
+            max-width: 800px;
+        }
+
+        /* Gaya untuk setiap baris lirik */
+        .lyric-line {
+            font-size: 5vw; /* Ukuran font responsif */
+            font-weight: 800;
+            line-height: 1.5;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin: 15px 0;
+            min-height: 1.5em; /* Pastikan tinggi minimal baris terjaga */
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        
+        /* Penyesuaian ukuran font untuk layar yang lebih besar */
+        @media (min-width: 600px) {
+            .lyric-line {
+                font-size: 40px;
+            }
+        }
+
+        /* Kata yang sedang ditampilkan */
+        .lyric-word {
+            display: inline-block;
+            white-space: pre; /* Pertahankan spasi jika ada */
+            opacity: 0;
+            transform: scale(0.9);
+            transition: opacity 0.05s, transform 0.05s;
+        }
+
+        /* Efek Neon Glow */
+        .glow {
+            animation: neon-pulse 1.5s infinite alternate;
+            filter: drop-shadow(0 0 10px var(--current-color)) 
+                    drop-shadow(0 0 20px var(--current-color));
+            text-shadow: 0 0 5px var(--current-color), 
+                         0 0 10px var(--current-color);
+        }
+
+        @keyframes neon-pulse {
+            from { opacity: 0.85; }
+            to { opacity: 1; }
+        }
+
+        /* Efek Glitch Ringan (dipicu per kata) */
+        .glitch-word {
+            position: relative;
+        }
+
+        .glitch-word::before,
+        .glitch-word::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0d001a;
+            clip: rect(0, 0, 0, 0);
+        }
+
+        .glitch-word::before {
+            left: 2px;
+            text-shadow: -1px 0 var(--color-pink);
+            animation: glitch-anim-1 0.3s infinite alternate-reverse;
+        }
+
+        .glitch-word::after {
+            left: -2px;
+            text-shadow: 1px 0 var(--color-blue);
+            animation: glitch-anim-2 0.3s infinite alternate-reverse;
+        }
+
+        @keyframes glitch-anim-1 {
+            0% { clip: rect(44px, 9999px, 42px, 0); }
+            50% { clip: rect(12px, 9999px, 8px, 0); }
+            100% { clip: rect(66px, 9999px, 60px, 0); }
+        }
+
+        @keyframes glitch-anim-2 {
+            0% { clip: rect(25px, 9999px, 20px, 0); }
+            50% { clip: rect(80px, 9999px, 75px, 0); }
+            100% { clip: rect(40px, 9999px, 35px, 0); }
+        }
+
+
+        /* Efek Pulse/Vibrate untuk kata "Dan" */
+        .pulse-line {
+            animation: beat-vibrate 0.15s infinite alternate-reverse;
+        }
+
+        @keyframes beat-vibrate {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            25% { transform: translate(-1px, -1px) rotate(-0.5deg); }
+            50% { transform: translate(1px, 0px) rotate(0.5deg); }
+            75% { transform: translate(-1px, 1px) rotate(0deg); }
+            100% { transform: translate(0px, -1px) rotate(-0.5deg); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Canvas untuk partikel neon -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Kontainer Lirik -->
+    <div id="lyricsContainer">
+        <!-- Lirik akan dimasukkan di sini oleh JavaScript -->
+    </div>
+
+    <script>
+        // Data lirik dalam bahasa Portugis (Phonk)
+        const lyricsText = `Eu vou xonar, mas não vou ouvir tentação
+Eu vou viver a minha vida dançando
+E não fode dos tu casa
+Te dar a batida, então dança, ah
+Dan', dan'
+Dan', dan'
+Dan', dan', ah
+Dan', dan'
+Te dar a batida, então dan'
+Dan', dan'
+Dan', dan', ah
+Dan', dan'
+Te dar a batida, então dança
+Ah, ah
+Eu vou xonar, mas não vou
+Na traição
+Mas não fode dos tu casa
+Te dar a batida, então dança
+Dan', dan'
+Dan', dan'
+Dan', dan', ah
+Dan', dan'
+Te dar a batida, então dan'
+Dan', dan'
+Dan', dan', ah
+Dan', dan'
+Te dar a batida, então dança
+Ah, ah
+Eu vou xonar, mas não vou
+Na traição
+Mas não fode dos tu casa
+Te dar a batida, então dança
+Ah, ah`;
+
+        const colors = ['--color-purple', '--color-pink', '--color-blue'];
+        let colorIndex = 0;
+        let root = document.documentElement;
+
+        // Pisahkan lirik menjadi array baris, dan setiap baris menjadi array kata
+        const lines = lyricsText.trim().split('\n').map(line => line.trim().split(' '));
+        const container = document.getElementById('lyricsContainer');
+        let lineIndex = 0;
+        let wordIndex = 0;
+
+        /**
+         * Fungsi untuk memulai animasi partikel Canvas (Efek Asap Neon)
+         */
+        function startParticleEffect() {
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            const particleCount = 50;
+
+            // Atur ukuran canvas agar responsif
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            // Partikel (titik/lingkaran neon)
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.radius = Math.random() * 1.5 + 0.5; // Ukuran kecil
+                    this.color = colors[Math.floor(Math.random() * colors.length)];
+                    this.velocity = {
+                        x: (Math.random() - 0.5) * 0.1, // Gerakan sangat lambat
+                        y: (Math.random() - 0.5) * 0.1
+                    };
+                    this.opacity = Math.random() * 0.5 + 0.1; // Opasitas rendah
+                }
+
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.opacity;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2, false);
+                    // Gunakan warna neon dari variabel CSS
+                    ctx.fillStyle = getComputedStyle(root).getPropertyValue(this.color).trim();
+                    ctx.shadowColor = ctx.fillStyle;
+                    ctx.shadowBlur = 10;
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                update() {
+                    this.x += this.velocity.x;
+                    this.y += this.velocity.y;
+
+                    // Batasi gerakan agar partikel tidak keluar layar
+                    if (this.x < 0 || this.x > canvas.width) this.velocity.x *= -1;
+                    if (this.y < 0 || this.y > canvas.height) this.velocity.y *= -1;
+
+                    this.draw();
+                }
+            }
+
+            // Inisialisasi partikel
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+
+            // Loop animasi utama partikel
+            function animateParticles() {
+                // Background transparan untuk efek 'asap' atau jejak
+                ctx.fillStyle = 'rgba(13, 0, 26, 0.2)'; /* Warna latar belakang dengan opasitas */
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                particles.forEach(particle => {
+                    particle.update();
+                });
+
+                requestAnimationFrame(animateParticles);
+            }
+
+            animateParticles();
+        }
+
+        /**
+         * Fungsi utama untuk menampilkan lirik kata demi kata (Typewriter)
+         */
+        function displayLyrics() {
+            if (lineIndex >= lines.length) {
+                // Ulangi animasi dari awal setelah selesai
+                lineIndex = 0;
+                wordIndex = 0;
+                container.innerHTML = '';
+                setTimeout(displayLyrics, 3000); // Jeda sebentar sebelum ulangi
+                return;
+            }
+
+            const currentLineWords = lines[lineIndex];
+            let currentLineElement = document.getElementById(`line-${lineIndex}`);
+
+            // Buat elemen baris jika belum ada
+            if (!currentLineElement) {
+                // Hilangkan semua baris lama untuk transisi yang bersih
+                Array.from(container.children).forEach(child => child.style.opacity = '0');
+                container.innerHTML = ''; // Kosongkan container
+
+                currentLineElement = document.createElement('div');
+                currentLineElement.id = `line-${lineIndex}`;
+                currentLineElement.className = 'lyric-line';
+                container.appendChild(currentLineElement);
+
+                // Tambahkan kelas pulse jika mengandung 'Dan' (beat effect)
+                if (currentLineWords.some(word => word.toLowerCase().includes('dan'))) {
+                    currentLineElement.classList.add('pulse-line');
+                }
+
+                // Setelah baris baru dibuat, atur opasitasnya agar terlihat
+                setTimeout(() => {
+                    currentLineElement.style.opacity = '1';
+
+                    // Ganti warna neon untuk baris baru
+                    colorIndex = (colorIndex + 1) % colors.length;
+                    root.style.setProperty('--current-color', `var(${colors[colorIndex]})`);
+
+                    // Lanjut ke kata pertama di baris baru
+                    wordIndex = 0;
+                    typeWord();
+                }, 50); // Jeda singkat
+            } else {
+                // Jika elemen baris sudah ada, lanjutkan kata
+                typeWord();
+            }
+
+            // Menampilkan kata
+            function typeWord() {
+                if (wordIndex < currentLineWords.length) {
+                    const wordText = currentLineWords[wordIndex];
+                    const wordSpan = document.createElement('span');
+                    wordSpan.className = 'lyric-word glow';
+                    wordSpan.setAttribute('data-text', wordText); // Untuk efek glitch
+
+                    // Terapkan efek glitch pada kata
+                    wordSpan.classList.add('glitch-word');
+
+                    wordSpan.textContent = wordText + (wordIndex < currentLineWords.length - 1 ? ' ' : '');
+                    currentLineElement.appendChild(wordSpan);
+
+                    // Tampilkan kata dengan cepat
+                    setTimeout(() => {
+                        wordSpan.style.opacity = '1';
+                        wordSpan.style.transform = 'scale(1)';
+                    }, 10);
+
+                    wordIndex++;
+                    
+                    // Jeda antara kata (Typewriter speed)
+                    setTimeout(typeWord, 100); 
+
+                } else {
+                    // Semua kata di baris ini sudah selesai ditampilkan
+                    lineIndex++;
+                    wordIndex = 0;
+
+                    // Jeda antara baris
+                    setTimeout(displayLyrics, 800); 
+                }
+            }
+        }
+
+        // Jalankan efek saat halaman dimuat
+        window.onload = function() {
+            startParticleEffect();
+            displayLyrics();
+        };
+
+    </script>
+
+</body>
+</html>
+
